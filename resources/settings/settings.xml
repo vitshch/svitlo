@@ -1,0 +1,26 @@
+<settings>
+    <setting propertyKey="@Properties.queue" title="@Strings.SetQueue">
+        <settingConfig type="alphaNumeric" />
+    </setting>
+    <setting propertyKey="@Properties.reminder" title="@Strings.SetReminder">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.remindMin" title="@Strings.SetRemindMin">
+        <settingConfig type="list">
+            <listEntry value="15">@Strings.Min15</listEntry>
+            <listEntry value="30">@Strings.Min30</listEntry>
+            <listEntry value="60">@Strings.Min60</listEntry>
+            <listEntry value="120">@Strings.Min120</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.updateMin" title="@Strings.SetUpdateMin">
+        <settingConfig type="list">
+            <listEntry value="15">@Strings.Min15</listEntry>
+            <listEntry value="30">@Strings.Min30</listEntry>
+            <listEntry value="60">@Strings.Min60</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.apiUrl" title="@Strings.SetUrl">
+        <settingConfig type="alphaNumeric" />
+    </setting>
+</settings>

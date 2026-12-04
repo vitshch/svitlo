@@ -1,0 +1,12 @@
+<strings>
+    <string id="AppName">Світло</string>
+    <string id="SetQueue">Черга (напр. 3.2)</string>
+    <string id="SetReminder">Нагадування перед вимкненням</string>
+    <string id="SetRemindMin">Нагадати за</string>
+    <string id="SetUpdateMin">Оновлювати кожні</string>
+    <string id="SetUrl">Адреса API</string>
+    <string id="Min15">15 хв</string>
+    <string id="Min30">30 хв</string>
+    <string id="Min60">1 год</string>
+    <string id="Min120">2 год</string>
+</strings>
