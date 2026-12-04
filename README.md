@@ -1,70 +1,70 @@
-# Світло: графік вимкнень на Garmin Forerunner 255
+# Svitlo: power outage schedule on Garmin Forerunner 255
 
-Віджет Connect IQ, який показує графік вимкнень з `be-svitlo.oe.if.ua` для вашої черги (за замовчуванням 3.2).
+A Connect IQ widget that shows the power outage schedule from `be-svitlo.oe.if.ua` for your queue (3.2 by default).
 
-## Що вміє
+## Features
 
-- **Глянс** (рядок у списку віджетів): «СВІТЛО Є · 18:30-21:00, за 2:15» або «НЕМАЄ СВІТЛА · до 21:00, ще 1:20».
-- **Головний екран**: поточний стан, наступне вимкнення, смуги графіка на сьогодні й завтра (червоне — вимкнення, біла риска — зараз, сіре — графік ще не оприлюднено).
-- **Друга сторінка** (кнопка DOWN): інтервали текстом на сьогодні й завтра, а також час останнього оновлення.
-- **Фонове оновлення** кожні 15 хв (можна змінити на 30 або 60 хв).
-- **Нагадування** перед вимкненням (за замовчуванням за 30 хв). Годинник покаже сповіщення з часом вимкнення і запропонує відкрити застосунок. Нагадування вмикається й вимикається в меню.
+- **Glance** (the row in the widget list): "СВІТЛО Є · 18:30-21:00, за 2:15" (power on · next outage 18:30–21:00, in 2:15) or "НЕМАЄ СВІТЛА · до 21:00, ще 1:20" (power off · until 21:00, 1:20 left).
+- **Main screen**: current status, the next outage, and schedule bars for today and tomorrow (red is an outage, the white tick is now, grey means the schedule hasn't been published yet).
+- **Second page** (DOWN button): today's and tomorrow's intervals as text, plus the time of the last update.
+- **Background refresh** every 15 min (can be changed to 30 or 60 min).
+- **Reminder** before an outage (30 min ahead by default). The watch shows a notification with the outage time and offers to open the app. The reminder can be turned on and off in the menu.
 
-## Кнопки
+## Buttons
 
-| Кнопка | Дія |
+| Button | Action |
 |---|---|
-| START | оновити зараз |
-| UP / DOWN | перемкнути сторінку |
-| Утримання UP (меню) | вибрати чергу, увімкнути чи вимкнути нагадування, змінити «за скільки», оновити |
-| BACK | вийти |
+| START | refresh now |
+| UP / DOWN | switch page |
+| Hold UP (menu) | choose the queue, turn the reminder on or off, change how far ahead it fires, refresh |
+| BACK | exit |
 
-## Як зібрати
+## Building
 
-1. Встановіть **VS Code** і **Connect IQ SDK Manager**: https://developer.garmin.com/connect-iq/sdk/
-2. У SDK Manager завантажте останній SDK і пристрій **Forerunner 255** (або 255S / Music, залежно від вашої моделі).
-3. У VS Code встановіть розширення **Monkey C** (від Garmin).
-4. `Ctrl+Shift+P` → **Monkey C: Generate a Developer Key** (робиться один раз).
-5. Відкрийте цю папку у VS Code (File → Open Folder).
-6. **Перевірка в симуляторі:** `F5` (Run → Start Debugging) і виберіть пристрій `fr255`.
-   - Мережеві запити в симуляторі працюють через інтернет комп'ютера.
-   - Щоб перевірити фонове оновлення: у симуляторі Simulation → Background Events → Temporal Event.
-7. **Збірка для годинника:** `Ctrl+Shift+P` → **Monkey C: Build for Device** → `fr255` → виберіть папку. Вийде файл `svitlo.prg`.
+1. Install **VS Code** and the **Connect IQ SDK Manager**: https://developer.garmin.com/connect-iq/sdk/
+2. In the SDK Manager, download the latest SDK and the **Forerunner 255** device (or 255S / Music, depending on your model).
+3. In VS Code, install the **Monkey C** extension (by Garmin).
+4. `Ctrl+Shift+P` → **Monkey C: Generate a Developer Key** (only needed once).
+5. Open this folder in VS Code (File → Open Folder).
+6. **Test in the simulator:** press `F5` (Run → Start Debugging) and choose the `fr255` device.
+   - Network requests in the simulator go through your computer's internet connection.
+   - To test the background refresh: in the simulator, Simulation → Background Events → Temporal Event.
+7. **Build for the watch:** `Ctrl+Shift+P` → **Monkey C: Build for Device** → `fr255` → choose an output folder. This produces `svitlo.prg`.
 
-## Як встановити на годинник (без магазину)
+## Installing on the watch (without the store)
 
-1. Підключіть годинник кабелем до комп'ютера.
-   - Windows: годинник з'явиться як диск.
-   - macOS: потрібна програма **OpenMTP** або Android File Transfer.
-2. Скопіюйте `svitlo.prg` у папку `GARMIN/APPS/` на годиннику.
-3. Відключіть кабель. Віджет «Світло» з'явиться у списку віджетів (на циферблаті натисніть UP або DOWN). Якщо його не видно, додайте: Налаштування → Вигляд → Віджети (Glances) → Додати.
-4. **Один раз відкрийте віджет** (START на глянсі). Після цього запуститься фонове оновлення.
+1. Connect the watch to your computer with the cable.
+   - Windows: the watch shows up as a drive.
+   - macOS: you need **OpenMTP** or Android File Transfer.
+2. Copy `svitlo.prg` into the `GARMIN/APPS/` folder on the watch.
+3. Disconnect the cable. The "Світло" widget will appear in the widget list (press UP or DOWN on the watch face). If you don't see it, add it: Settings → Appearance → Widgets (Glances) → Add.
+4. **Open the widget once** (START on the glance). This starts the background refresh.
 
-> Телефон має бути поруч і з'єднаний із годинником: годинник ходить в інтернет через застосунок Garmin Connect.
+> The phone must be nearby and paired with the watch: the watch reaches the internet through the Garmin Connect app.
 
-Налаштування (черга, нагадування, інтервал оновлення, адреса API) змінюються в Garmin Connect: Пристрій → Програми Connect IQ → Світло → Налаштування. Для застосунків, встановлених вручну через `.prg`, цей пункт може не з'явитися. Тоді змінюйте чергу й нагадування через меню на годиннику (утримання UP → Черга). У меню є черги 1.1–6.2; іншу можна вказати в `resources/properties/properties.xml` (з наступною перезбіркою).
+Settings (queue, reminder, refresh interval, API address) are changed in Garmin Connect: Device → Connect IQ Apps → Світло → Settings. For apps sideloaded as a `.prg`, this entry may not appear. In that case, change the queue and reminder from the menu on the watch (hold UP → Queue). The menu offers queues 1.1–6.2; a different one can be set in `resources/properties/properties.xml` (then rebuild).
 
-## Якщо щось не так
+## Troubleshooting
 
-| Що бачите | Що зробити |
+| What you see | What to do |
 |---|---|
-| «Немає зв'язку з телефоном» | Перевірте Bluetooth і що Garmin Connect запущений на телефоні. |
-| «Невідомий формат даних» | Ваша прошивка не розбирає відповідь API. Розгорніть проксі з `proxy/worker.js` (інструкція всередині файлу) і вкажіть його адресу в налаштуваннях. |
-| Помилки типізації під час збірки | У VS Code: Settings → «Monkey C: Type Check Level» → `Silent`, і зберіть знову. |
-| Квадратики замість літер | Шрифт годинника не має кирилиці. Перемкніть мову годинника на English, і тексти стануть англійськими. |
+| "Немає зв'язку з телефоном" (no connection to phone) | Check Bluetooth and that Garmin Connect is running on the phone. |
+| "Невідомий формат даних" (unknown data format) | Your firmware can't parse the API response. Deploy the proxy from `proxy/worker.js` (instructions inside the file) and enter its address in the settings. |
+| Type-checking errors during the build | In VS Code: Settings → "Monkey C: Type Check Level" → `Silent`, then build again. |
+| Boxes instead of letters | The watch font has no Cyrillic. Switch the watch language to English and the texts will switch to English. |
 
-## Структура
+## Structure
 
 ```
-manifest.xml            — опис застосунку, дозволи, підтримувані годинники
-resources/              — іконка, налаштування, рядки
-source/SvitloApp.mc     — точка входу, реєстрація фонового оновлення
-source/BgService.mc     — фоновий процес: оновлення графіка + нагадування
-source/Fetcher.mc       — запит до API (JSON, з резервним розбором як текст)
-source/Schedule.mc      — розбір, збереження, розрахунок стану, форматування
-source/SvitloGlance.mc  — глянс
-source/MainView.mc      — головний екран і сторінка зі списком
-source/MainDelegate.mc  — кнопки й меню
-source/Settings.mc      — налаштування і тексти (укр/англ)
-proxy/worker.js         — необов'язковий проксі для Cloudflare
+manifest.xml            — app description, permissions, supported watches
+resources/              — icon, settings, strings
+source/SvitloApp.mc     — entry point, background refresh registration
+source/BgService.mc     — background process: schedule refresh + reminders
+source/Fetcher.mc       — API request (JSON, with a plain-text fallback parser)
+source/Schedule.mc      — parsing, storage, status calculation, formatting
+source/SvitloGlance.mc  — glance
+source/MainView.mc      — main screen and the list page
+source/MainDelegate.mc  — buttons and menu
+source/Settings.mc      — settings and texts (Ukrainian/English)
+proxy/worker.js         — optional Cloudflare proxy
 ```
