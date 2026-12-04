@@ -2,6 +2,12 @@
 
 A Connect IQ widget that shows the power outage schedule from `be-svitlo.oe.if.ua` for your queue (3.2 by default).
 
+<p align="center">
+  <img src="screen.png" alt="Main screen of the Svitlo widget on a Forerunner 255: queue 3.2, power on, next outage 18:30–21:00 tomorrow, schedule bars for today and tomorrow" width="360">
+</p>
+
+
+
 ## Features
 
 - **Glance** (the row in the widget list): "СВІТЛО Є · 18:30-21:00, за 2:15" (power on · next outage 18:30–21:00, in 2:15) or "НЕМАЄ СВІТЛА · до 21:00, ще 1:20" (power off · until 21:00, 1:20 left).
