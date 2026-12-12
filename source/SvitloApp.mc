@@ -5,7 +5,7 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.WatchUi;
 
-(:background)
+(:background :glance)
 class SvitloApp extends Application.AppBase {
 
     function initialize() {

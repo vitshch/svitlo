@@ -3,7 +3,7 @@ import Toybox.Lang;
 import Toybox.System;
 
 // App settings (edited in Garmin Connect or in the on-watch menu)
-(:background)
+(:background :glance)
 module Settings {
     const DEFAULT_URL = "https://be-svitlo.oe.if.ua/schedule-by-queue";
     // Queues selectable in the on-watch menu (any other can be entered in Garmin Connect)
@@ -51,6 +51,10 @@ module Settings {
         return Settings.get("notifyChange", true) == true;
     }
 
+    function newDayNotifyOn() {
+        return Settings.get("notifyNew", true) == true;
+    }
+
     function remindMinutes() {
         return Settings.toNum(Settings.get("remindMin", 30), 30);
     }
@@ -61,7 +65,7 @@ module Settings {
     }
 }
 
-(:background)
+(:background :glance)
 module Txt {
     var _uk = null;
 

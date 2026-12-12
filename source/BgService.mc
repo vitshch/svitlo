@@ -39,7 +39,8 @@ class BgService extends System.ServiceDelegate {
     }
 
     // Compares the fresh schedule with the last one seen (key "base") and
-    // returns a notification text if an already published day has changed.
+    // returns a notification text if an already published day has changed
+    // and/or a schedule for a new day (tomorrow or later) has appeared.
     function checkChange(res, now) {
         var base = null;
         try {
@@ -53,17 +54,49 @@ class BgService extends System.ServiceDelegate {
             Application.Storage.setValue(Schedule.BASE_KEY, {"o" => res["o"], "d" => res["d"], "q" => res["q"]});
         } catch (e) {
         }
-        if (!Settings.changeNotifyOn() || !(base instanceof Lang.Dictionary)) {
+        if (!(base instanceof Lang.Dictionary)) {
             return null;
         }
         if (base["q"] == null || !base["q"].toString().equals(res["q"].toString())) {
             return null;
         }
-        var day = Schedule.changedDay(base, res, now);
+        var msg = null;
+        if (Settings.changeNotifyOn()) {
+            var day = Schedule.changedDay(base, res, now);
+            if (day != null) {
+                msg = Schedule.changeText(res["o"], day, now);
+            }
+        }
+        if (Settings.newDayNotifyOn()) {
+            var nd = checkNewDay(base, res, now);
+            if (nd != null) {
+                msg = (msg == null) ? nd : msg + "\n" + nd;
+            }
+        }
+        return msg;
+    }
+
+    // Text about a newly published day, or null. Each day is announced only once,
+    // even if the API drops it for a while and publishes it again.
+    function checkNewDay(base, res, now) {
+        var day = Schedule.newDay(base, res, now);
         if (day == null) {
             return null;
         }
-        return Schedule.changeText(res["o"], day, now);
+        var done = null;
+        try {
+            done = Application.Storage.getValue(Schedule.NEW_KEY);
+        } catch (e) {
+            done = null;
+        }
+        if (done instanceof Lang.Number && done - day > -7200 && done - day < 7200) {
+            return null;
+        }
+        try {
+            Application.Storage.setValue(Schedule.NEW_KEY, day);
+        } catch (e) {
+        }
+        return Schedule.newText(res["o"], day);
     }
 
     // Returns [start time of the outage just reminded about, message], or null

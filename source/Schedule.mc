@@ -13,11 +13,13 @@ import Toybox.Time.Gregorian;
 //   { "o", "d" — as above; "t" — time of the last successful update;
 //     "c" — code of the last attempt; "ct" — time of the last attempt;
 //     "q" — queue the schedule was loaded for }
-(:background)
+(:background :glance)
 module Schedule {
     const KEY = "sched";
     // Last schedule seen by the app (foreground or background), used to detect changes
     const BASE_KEY = "base";
+    // Start of the last day announced as newly published
+    const NEW_KEY = "newd";
     const DAY = 86400;
 
     // ---------- Parsing ----------
@@ -219,6 +221,7 @@ module Schedule {
             Application.Storage.deleteValue(KEY);
             Application.Storage.deleteValue(BASE_KEY);
             Application.Storage.deleteValue("rem");
+            Application.Storage.deleteValue(NEW_KEY);
         } catch (e) {
         }
     }
@@ -354,23 +357,44 @@ module Schedule {
         return null;
     }
 
-    // "Schedule changed (tomorrow): 08:00-12:00, 16:00-20:00"
-    function changeText(list, d0, now) {
+    // First day (start epoch) after today that is published in the new schedule
+    // but was not in the old one; null if none.
+    function newDay(old, res, now) {
+        var days = res["d"];
+        if (days == null) {
+            return null;
+        }
+        var tomorrow = Time.today().value() + DAY;
+        for (var i = 0; i < days.size(); i++) {
+            var d0 = days[i];
+            if (d0 < tomorrow - 7200 || Schedule.hasDay(old, d0)) {
+                continue;
+            }
+            return d0;
+        }
+        return null;
+    }
+
+    // "today" / "tomorrow" / "14.12"
+    function dayLabel(d0) {
         var today = Time.today().value();
-        var label;
-        if (d0 < today + DAY) {
-            label = Txt.t("сьогодні", "today");
-        } else if (d0 < today + 2 * DAY) {
-            label = Txt.t("завтра", "tomorrow");
-        } else {
-            var i = Gregorian.info(new Time.Moment(d0 + DAY / 2), Time.FORMAT_SHORT);
-            label = i.day.format("%02d") + "." + i.month.format("%02d");
+        if (d0 < today + DAY - 7200) {
+            return Txt.t("сьогодні", "today");
         }
-        var parts = Schedule.dayParts(list, d0, now);
-        var s = "";
+        if (d0 < today + 2 * DAY - 7200) {
+            return Txt.t("завтра", "tomorrow");
+        }
+        var i = Gregorian.info(new Time.Moment(d0 + DAY / 2), Time.FORMAT_SHORT);
+        return i.day.format("%02d") + "." + i.month.format("%02d");
+    }
+
+    // "08:00-12:00, 16:00-20:00" for the day starting at d0, from `from` on
+    function partsText(list, d0, from) {
+        var parts = Schedule.dayParts(list, d0, from);
         if (parts.size() == 0) {
-            s = Txt.t("без вимкнень", "no outages");
+            return Txt.t("без вимкнень", "no outages");
         }
+        var s = "";
         for (var k = 0; k < parts.size() && k < 4; k++) {
             if (k > 0) {
                 s += ", ";
@@ -380,7 +404,19 @@ module Schedule {
         if (parts.size() > 4) {
             s += "...";
         }
-        return Txt.t("Графік змінено (", "Schedule changed (") + label + "): " + s;
+        return s;
+    }
+
+    // "Schedule changed (tomorrow): 08:00-12:00, 16:00-20:00"
+    function changeText(list, d0, now) {
+        return Txt.t("Графік змінено (", "Schedule changed (") + Schedule.dayLabel(d0) + "): " +
+               Schedule.partsText(list, d0, now);
+    }
+
+    // "New schedule (tomorrow): 08:00-12:00, 16:00-20:00"
+    function newText(list, d0) {
+        return Txt.t("Новий графік (", "New schedule (") + Schedule.dayLabel(d0) + "): " +
+               Schedule.partsText(list, d0, d0);
     }
 
     // ---------- Formatting ----------

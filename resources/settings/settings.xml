@@ -16,6 +16,9 @@
     <setting propertyKey="@Properties.notifyChange" title="@Strings.SetNotifyChange">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.notifyNew" title="@Strings.SetNotifyNew">
+        <settingConfig type="boolean" />
+    </setting>
     <setting propertyKey="@Properties.updateMin" title="@Strings.SetUpdateMin">
         <settingConfig type="list">
             <listEntry value="15">@Strings.Min15</listEntry>
