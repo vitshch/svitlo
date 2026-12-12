@@ -3,6 +3,7 @@
     <string id="SetQueue">Черга (напр. 3.2)</string>
     <string id="SetReminder">Нагадування перед вимкненням</string>
     <string id="SetRemindMin">Нагадати за</string>
+    <string id="SetNotifyChange">Сповіщати про зміну графіка</string>
     <string id="SetUpdateMin">Оновлювати кожні</string>
     <string id="SetUrl">Адреса API</string>
     <string id="Min15">15 хв</string>

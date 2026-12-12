@@ -1,6 +1,7 @@
 <properties>
     <property id="queue" type="string">3.2</property>
     <property id="reminder" type="boolean">true</property>
+    <property id="notifyChange" type="boolean">true</property>
     <property id="remindMin" type="number">30</property>
     <property id="updateMin" type="number">15</property>
     <property id="apiUrl" type="string">https://be-svitlo.oe.if.ua/schedule-by-queue</property>

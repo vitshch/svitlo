@@ -47,6 +47,10 @@ module Settings {
         return Settings.get("reminder", true) == true;
     }
 
+    function changeNotifyOn() {
+        return Settings.get("notifyChange", true) == true;
+    }
+
     function remindMinutes() {
         return Settings.toNum(Settings.get("remindMin", 30), 30);
     }

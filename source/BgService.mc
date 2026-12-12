@@ -25,15 +25,48 @@ class BgService extends System.ServiceDelegate {
             out["o"] = res["o"];
             out["d"] = res["d"];
             out["q"] = res["q"];
-            var reminded = checkReminder(res["o"], now);
-            if (reminded != null) {
-                out["r"] = reminded;
+            var msg = checkChange(res, now);
+            var rem = checkReminder(res["o"], now);
+            if (rem != null) {
+                out["r"] = rem[0];
+                msg = (msg == null) ? rem[1] : msg + "\n" + rem[1];
+            }
+            if (msg != null) {
+                Background.requestApplicationWake(msg);
             }
         }
         Background.exit(out);
     }
 
-    // Returns the start time of the outage just reminded about, or null
+    // Compares the fresh schedule with the last one seen (key "base") and
+    // returns a notification text if an already published day has changed.
+    function checkChange(res, now) {
+        var base = null;
+        try {
+            base = Application.Storage.getValue(Schedule.BASE_KEY);
+        } catch (e) {
+            base = null;
+        }
+        // Remember the new schedule as the baseline even when notifications are off,
+        // so turning them on later doesn't report old differences.
+        try {
+            Application.Storage.setValue(Schedule.BASE_KEY, {"o" => res["o"], "d" => res["d"], "q" => res["q"]});
+        } catch (e) {
+        }
+        if (!Settings.changeNotifyOn() || !(base instanceof Lang.Dictionary)) {
+            return null;
+        }
+        if (base["q"] == null || !base["q"].toString().equals(res["q"].toString())) {
+            return null;
+        }
+        var day = Schedule.changedDay(base, res, now);
+        if (day == null) {
+            return null;
+        }
+        return Schedule.changeText(res["o"], day, now);
+    }
+
+    // Returns [start time of the outage just reminded about, message], or null
     function checkReminder(list, now) {
         if (!Settings.reminderOn()) {
             return null;
@@ -63,9 +96,8 @@ class BgService extends System.ServiceDelegate {
             Application.Storage.setValue("rem", st[1]);
         } catch (e) {
         }
-        Background.requestApplicationWake(
-            Txt.t("Вимкнення світла о ", "Power outage at ") + Schedule.hhmm(st[1]) +
-            Txt.t(" (через ", " (in ") + Schedule.dur(diff) + ")");
-        return st[1];
+        return [st[1],
+                Txt.t("Вимкнення світла о ", "Power outage at ") + Schedule.hhmm(st[1]) +
+                Txt.t(" (через ", " (in ") + Schedule.dur(diff) + ")"];
     }
 }

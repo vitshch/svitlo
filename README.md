@@ -15,6 +15,7 @@ A Connect IQ widget that shows the power outage schedule from `be-svitlo.oe.if.u
 - **Second page** (DOWN button): today's and tomorrow's intervals as text, plus the time of the last update.
 - **Background refresh** every 15 min (can be changed to 30 or 60 min).
 - **Reminder** before an outage (30 min ahead by default). The watch shows a notification with the outage time and offers to open the app. The reminder can be turned on and off in the menu.
+- **Schedule change notification**: if the background refresh finds that the remaining outages for an already published day (today or tomorrow) have changed, the watch shows "Графік змінено (завтра): 08:00-12:00, 16:00-20:00" (schedule changed (tomorrow): …). A newly published day doesn't count as a change. Turned on by default; can be switched off in the menu or in Garmin Connect.
 
 ## Buttons
 
@@ -22,7 +23,7 @@ A Connect IQ widget that shows the power outage schedule from `be-svitlo.oe.if.u
 |---|---|
 | START | refresh now |
 | UP / DOWN | switch page |
-| Hold UP (menu) | choose the queue, turn the reminder on or off, change how far ahead it fires, refresh |
+| Hold UP (menu) | choose the queue, turn the reminder on or off, change how far ahead it fires, turn schedule change notifications on or off, refresh |
 | BACK | exit |
 
 ## Building
@@ -48,7 +49,7 @@ A Connect IQ widget that shows the power outage schedule from `be-svitlo.oe.if.u
 
 > The phone must be nearby and paired with the watch: the watch reaches the internet through the Garmin Connect app.
 
-Settings (queue, reminder, refresh interval, API address) are changed in Garmin Connect: Device → Connect IQ Apps → Світло → Settings. For apps sideloaded as a `.prg`, this entry may not appear. In that case, change the queue and reminder from the menu on the watch (hold UP → Queue). The menu offers queues 1.1–6.2; a different one can be set in `resources/properties/properties.xml` (then rebuild).
+Settings (queue, reminder, schedule change notifications, refresh interval, API address) are changed in Garmin Connect: Device → Connect IQ Apps → Світло → Settings. For apps sideloaded as a `.prg`, this entry may not appear. In that case, change the queue and reminder from the menu on the watch (hold UP → Queue). The menu offers queues 1.1–6.2; a different one can be set in `resources/properties/properties.xml` (then rebuild).
 
 ## Troubleshooting
 

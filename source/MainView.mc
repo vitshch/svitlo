@@ -1,6 +1,8 @@
+import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Time;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 // Main screen. Page 0 — current state and schedule bars for today/tomorrow,
@@ -9,6 +11,9 @@ class MainView extends WatchUi.View {
     var page = 0;
     var loading = false;
     var _fetcher = null;
+    var _timer = null;
+    // Give up on a request after this long (the server sometimes never answers)
+    const TIMEOUT_MS = 30000;
 
     function initialize() {
         View.initialize();
@@ -29,10 +34,27 @@ class MainView extends WatchUi.View {
         loading = true;
         _fetcher = new Fetcher(method(:onFetched));
         _fetcher.start();
+        if (_timer == null) {
+            _timer = new Timer.Timer();
+        }
+        _timer.start(method(:onTimeout), TIMEOUT_MS, false);
+        WatchUi.requestUpdate();
+    }
+
+    function onTimeout() as Void {
+        if (!loading) {
+            return;
+        }
+        Communications.cancelAllRequests();
+        loading = false;
+        Schedule.store(-300, null, null);
         WatchUi.requestUpdate();
     }
 
     function onFetched(code, res) {
+        if (_timer != null) {
+            _timer.stop();
+        }
         loading = false;
         if (!Schedule.isCurrent(res)) {
             refresh(); // queue changed during the request, load the new one

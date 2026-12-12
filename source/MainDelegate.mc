@@ -32,6 +32,8 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
                                                 Settings.reminderOn(), null));
         menu.addItem(new WatchUi.MenuItem(Txt.t("Нагадати за", "Remind before"),
                                           Schedule.dur(Settings.remindMinutes() * 60), :lead, null));
+        menu.addItem(new WatchUi.ToggleMenuItem(Txt.t("Зміна графіка", "Schedule change"), null, :chg,
+                                                Settings.changeNotifyOn(), null));
         menu.addItem(new WatchUi.MenuItem(Txt.t("Оновити зараз", "Refresh now"), null, :refresh, null));
         WatchUi.pushView(menu, new SettingsMenuDelegate(_view), WatchUi.SLIDE_UP);
         return true;
@@ -63,6 +65,8 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.pushView(qm, new QueueMenuDelegate(_view, item), WatchUi.SLIDE_LEFT);
         } else if (id == :rem) {
             Settings.set("reminder", (item as WatchUi.ToggleMenuItem).isEnabled());
+        } else if (id == :chg) {
+            Settings.set("notifyChange", (item as WatchUi.ToggleMenuItem).isEnabled());
         } else if (id == :lead) {
             var opts = [15, 30, 60, 120];
             var cur = Settings.remindMinutes();

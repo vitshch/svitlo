@@ -16,6 +16,8 @@ import Toybox.Time.Gregorian;
 (:background)
 module Schedule {
     const KEY = "sched";
+    // Last schedule seen by the app (foreground or background), used to detect changes
+    const BASE_KEY = "base";
     const DAY = 86400;
 
     // ---------- Parsing ----------
@@ -215,6 +217,7 @@ module Schedule {
     function clear() {
         try {
             Application.Storage.deleteValue(KEY);
+            Application.Storage.deleteValue(BASE_KEY);
             Application.Storage.deleteValue("rem");
         } catch (e) {
         }
@@ -243,6 +246,8 @@ module Schedule {
             d["d"] = res["d"];
             d["q"] = res["q"];
             d["t"] = when;
+            // The user has this schedule now: don't report it as a change later
+            Application.Storage.setValue(BASE_KEY, {"o" => res["o"], "d" => res["d"], "q" => res["q"]});
         }
         Application.Storage.setValue(KEY, d);
     }
@@ -292,6 +297,90 @@ module Schedule {
             }
         }
         return false;
+    }
+
+    // ---------- Change detection ----------
+
+    // Outages of the day starting at d0, clipped to [max(d0, from), d0 + DAY)
+    function dayParts(list, d0, from) {
+        var out = [];
+        if (list == null) {
+            return out;
+        }
+        var lo = (from > d0) ? from : d0;
+        var hi = d0 + DAY;
+        for (var i = 0; i < list.size(); i++) {
+            var s = list[i][0];
+            var e = list[i][1];
+            if (s < lo) { s = lo; }
+            if (e > hi) { e = hi; }
+            if (e > s) {
+                out.add([s, e]);
+            }
+        }
+        return out;
+    }
+
+    function sameParts(a, b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (var i = 0; i < a.size(); i++) {
+            if (a[i][0] != b[i][0] || a[i][1] != b[i][1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // First day (start epoch) that was published in both old and new schedules
+    // and whose remaining outages (from now on) differ; null if none.
+    // Newly published days are not counted as changes.
+    function changedDay(old, res, now) {
+        var days = res["d"];
+        if (days == null) {
+            return null;
+        }
+        for (var i = 0; i < days.size(); i++) {
+            var d0 = days[i];
+            if (d0 + DAY <= now || !Schedule.hasDay(old, d0)) {
+                continue;
+            }
+            if (!Schedule.sameParts(Schedule.dayParts(old["o"], d0, now),
+                                    Schedule.dayParts(res["o"], d0, now))) {
+                return d0;
+            }
+        }
+        return null;
+    }
+
+    // "Schedule changed (tomorrow): 08:00-12:00, 16:00-20:00"
+    function changeText(list, d0, now) {
+        var today = Time.today().value();
+        var label;
+        if (d0 < today + DAY) {
+            label = Txt.t("сьогодні", "today");
+        } else if (d0 < today + 2 * DAY) {
+            label = Txt.t("завтра", "tomorrow");
+        } else {
+            var i = Gregorian.info(new Time.Moment(d0 + DAY / 2), Time.FORMAT_SHORT);
+            label = i.day.format("%02d") + "." + i.month.format("%02d");
+        }
+        var parts = Schedule.dayParts(list, d0, now);
+        var s = "";
+        if (parts.size() == 0) {
+            s = Txt.t("без вимкнень", "no outages");
+        }
+        for (var k = 0; k < parts.size() && k < 4; k++) {
+            if (k > 0) {
+                s += ", ";
+            }
+            s += Schedule.hhmm(parts[k][0]) + "-" + Schedule.hhmmEnd(parts[k][1]);
+        }
+        if (parts.size() > 4) {
+            s += "...";
+        }
+        return Txt.t("Графік змінено (", "Schedule changed (") + label + "): " + s;
     }
 
     // ---------- Formatting ----------
