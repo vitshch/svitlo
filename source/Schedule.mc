@@ -67,6 +67,7 @@ module Schedule {
 
     // Fallback: response as text, parsed by substring search
     function fromText(text, queue) {
+        if (!(text instanceof Lang.String)) { return null; }
         var key = "\"eventDate\":\"";
         var pos = text.find(key);
         if (pos == null) {
