@@ -192,11 +192,13 @@ class MainView extends WatchUi.View {
         }
         var t = d["t"];
         var c = d["c"];
-        if (c != null && c != 200 && d["ct"] != null && (t == null || d["ct"] > t)) {
+        // The stale warning wins over an error text: trust in the schedule matters more
+        if (Schedule.isStale(t, now, Settings.updateMinutes())) {
+            line(dc, y, Graphics.FONT_XTINY, Graphics.COLOR_ORANGE, Txt.t("дані застаріли", "data is stale"));
+        } else if (c != null && c != 200 && d["ct"] != null && (t == null || d["ct"] > t)) {
             line(dc, y, Graphics.FONT_XTINY, Graphics.COLOR_ORANGE, Schedule.errText(c));
         } else if (t != null) {
-            var color = (now - t > 3 * 3600) ? Graphics.COLOR_ORANGE : Graphics.COLOR_LT_GRAY;
-            line(dc, y, Graphics.FONT_XTINY, color, Txt.t("оновлено ", "updated ") + Schedule.hhmm(t));
+            line(dc, y, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, Txt.t("оновлено ", "updated ") + Schedule.hhmm(t));
         }
     }
 
