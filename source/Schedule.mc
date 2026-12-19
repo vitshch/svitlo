@@ -289,6 +289,16 @@ module Schedule {
         return [0, 0, 0];
     }
 
+    // True when the last successful update t is more than three refresh intervals old,
+    // so the screens can warn that the schedule may be out of date. A null t (never updated)
+    // or a clock moved back (now < t) is not treated as stale.
+    function isStale(t, now, intervalMin) {
+        if (t == null || now < t) {
+            return false;
+        }
+        return now - t > 3 * intervalMin * 60;
+    }
+
     function hasDay(d, day) {
         if (d == null || d["d"] == null) {
             return false;

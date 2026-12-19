@@ -20,6 +20,7 @@ class SvitloGlance extends WatchUi.GlanceView {
         var l1;
         var l2;
         var c1 = Graphics.COLOR_GREEN;
+        var c2 = Graphics.COLOR_WHITE;
 
         if (list == null) {
             l1 = Txt.t("СВІТЛО", "POWER");
@@ -44,6 +45,11 @@ class SvitloGlance extends WatchUi.GlanceView {
                 l1 = Txt.t("СВІТЛО Є", "POWER ON");
                 l2 = Txt.t("без вимкнень", "no outages");
             }
+            // An old schedule must not look trustworthy: keep the status, replace the detail line
+            if (Schedule.isStale(d["t"], now, Settings.updateMinutes())) {
+                l2 = Txt.t("дані застаріли", "data is stale");
+                c2 = Graphics.COLOR_ORANGE;
+            }
         }
 
         var f1 = Graphics.FONT_TINY;
@@ -53,7 +59,7 @@ class SvitloGlance extends WatchUi.GlanceView {
         var y = (dc.getHeight() - h1 - h2) / 2;
         dc.setColor(c1, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, y, f1, l1, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(c2, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, y + h1, f2, l2, Graphics.TEXT_JUSTIFY_LEFT);
     }
 }
