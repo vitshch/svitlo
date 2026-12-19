@@ -74,5 +74,23 @@ source/SvitloGlance.mc  — glance
 source/MainView.mc      — main screen and the list page
 source/MainDelegate.mc  — buttons and menu
 source/Settings.mc      — settings and texts (Ukrainian/English)
+source/test/            — unit tests ((:test) functions, run with factory/check.sh)
 proxy/worker.js         — optional Cloudflare proxy
+factory/                — the software factory: board, backlog, dashboard, job records
+.claude/                — the /factory skill and its agents
 ```
+
+## Tests
+
+`factory/check.sh` does a release build for `fr255`, then runs the unit tests in the Connect IQ
+simulator, which it starts if needed. It prints `RESULT: ALL PASSED` on success.
+
+## Software factory
+
+New features can go through a small agent pipeline in Claude Code: `/factory <feature>` or
+`/factory next` (the first item in `factory/backlog.md`). A spec-writer writes the spec. A builder
+implements it on a `factory/<job-id>` branch. Four reviewers (security, UX, UI, code) check it in
+parallel, and an approver merges it into `main` or escalates it to you (`/factory approve <job-id>`,
+`/factory rework <job-id> <note>`). The loop is drawn and defined in
+`.claude/skills/factory/SKILL.md`. To watch the factory: `cd factory && python3 -m http.server 8000`,
+then open http://localhost:8000/dashboard.html.
