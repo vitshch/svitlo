@@ -1,1 +1,3 @@
 project.manifest = manifest.xml
+# Only compile ./source, so stray copies of the project (e.g. old worktrees) are never built
+base.sourcePath = source
